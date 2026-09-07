@@ -1,0 +1,52 @@
+﻿<Window x:Class="lab1.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:lab1"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="450" Width="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="5"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0" Background="WhiteSmoke">
+            <MenuItem Header="Редактирование контактов" Click="Menu_Edit_Click"/>
+            <MenuItem Header="Типы телефонов" Click="Menu_Types_Click"/>
+            <MenuItem Header="Сведения об оплате" Click="Menu_Oplata_Click"/>
+        </Menu>
+
+        <DataGrid Name="dgPeople" Grid.Row="1" AutoGenerateColumns="False" 
+                  SelectionMode="Single" SelectionUnit="FullRow"
+                  SelectionChanged="dgPeople_SelectionChanged"
+                  AlternatingRowBackground="WhiteSmoke"
+                  IsReadOnly="True" 
+                  >
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
+                <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="*"/>
+                <DataGridTextColumn Header="Отчество" Binding="{Binding SecName}" Width="*"/>
+                <DataGridTextColumn Header="Дата рождения" Binding="{Binding Birthday, StringFormat=dd.MM.yy}" Width="*"/>
+                <DataGridTextColumn Header="Пол" Binding="{Binding Sex}" Width="50"/>
+                <DataGridTextColumn Header="Сведения" Binding="{Binding Notes}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="Gray"/>
+
+        <DataGrid Name="dgPhones" Grid.Row="3" AutoGenerateColumns="False" 
+                  AlternatingRowBackground="WhiteSmoke">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
+                <DataGridTextColumn Header="Абонентская плата" Binding="{Binding AbonentPlata}" Width="*"/>
+                <DataGridTextColumn Header="Стоимость за минуту" Binding="{Binding Stoimost_Min}" Width="*"/>
+                <DataGridTextColumn Header="Тип телефона" Binding="{Binding IDType}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+    </Grid> 
+</Window>
