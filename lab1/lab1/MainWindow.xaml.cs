@@ -1,17 +1,8 @@
 ﻿using Dapper;
 using lab1.Model;
-using lab1.Persistense.Constants;
 using Microsoft.Data.SqlClient;
-using System.Text;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace lab1
 {
@@ -20,7 +11,7 @@ namespace lab1
     /// </summary>
     public partial class MainWindow : Window
     {
-        private string _connectionString = DatabaseConfig.ConnectionString;
+        private string _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? "ничего нет";
         public MainWindow()
         {
             InitializeComponent();
@@ -57,6 +48,17 @@ namespace lab1
 
                     dgPhones.ItemsSource = phones;
                 }
+            }
+        }
+
+        private void dgPeople_MouseDoubleClick(object sender, System.Windows.Input.MouseButtonEventArgs e)
+        {
+            if (dgPeople.SelectedItem is Person selectedPerson)
+            {
+                Window1 editWin = new Window1(selectedPerson);
+                editWin.ShowDialog();
+
+                LoadPeople();
             }
         }
 

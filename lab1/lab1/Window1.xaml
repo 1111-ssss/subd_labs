@@ -1,0 +1,63 @@
+﻿<Window x:Class="lab1.Window1"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:lab1"
+        mc:Ignorable="d"
+        Title="Телефонная книжка - работа с данными" Height="450" Width="800">
+    <Grid>
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Label Grid.Row="0" Grid.Column="0" Content="Фамилия:"/>
+                <TextBox Name="txtFamily" Grid.Row="0" Grid.Column="1" Margin="5"/>
+
+                <Label Grid.Row="1" Grid.Column="0" Content="Имя:"/>
+                <TextBox Name="txtName" Grid.Row="1" Grid.Column="1" Margin="5"/>
+
+                <Label Grid.Row="2" Grid.Column="0" Content="Отчество:"/>
+                <TextBox Name="txtSecName" Grid.Row="2" Grid.Column="1" Margin="5"/>
+
+                <Label Grid.Row="0" Grid.Column="2" Content="Пол:"/>
+                <CheckBox Name="chkSex" Grid.Row="0" Grid.Column="3" VerticalAlignment="Center"/>
+
+                <Label Grid.Row="1" Grid.Column="2" Content="Дата рождения:"/>
+                <TextBox Name="txtBirthday" Grid.Row="1" Grid.Column="3" Margin="5"/>
+
+                <Label Grid.Row="3" Grid.Column="0" Content="Сведения:"/>
+                <TextBox Name="txtNotes" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="5"/>
+            </Grid>
+
+            <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
+                    <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata}" Width="*"/>
+                    <DataGridTextColumn Header="Стоимость мин" Binding="{Binding Stoimost_Min}" Width="*"/>
+                    <DataGridTextColumn Header="Тип" Binding="{Binding IDType}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            
+            <Button Grid.Row="2" Content="Сохранить" Width="100" HorizontalAlignment="Left" Click="BtnSave_Click"/>
+            <Button Grid.Row="2" Content="Вернуться" Width="100" HorizontalAlignment="Right" Click="BtnClose_Click"/>
+        </Grid>
+    </Grid>
+</Window>
