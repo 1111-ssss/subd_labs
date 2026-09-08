@@ -5,8 +5,11 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:lab1"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="Телефонная книжка" Height="450" Width="800">
     <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition/>
+        </Grid.ColumnDefinitions>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -14,17 +17,18 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Menu Grid.Row="0" Background="WhiteSmoke">
+        <Menu Grid.Row="0" Background="WhiteSmoke" Margin="0,0,0,108">
             <MenuItem Header="Редактирование контактов" Click="Menu_Edit_Click"/>
             <MenuItem Header="Типы телефонов" Click="Menu_Types_Click"/>
             <MenuItem Header="Сведения об оплате" Click="Menu_Oplata_Click"/>
         </Menu>
 
-        <DataGrid Name="dgPeople" Grid.Row="1" AutoGenerateColumns="False" 
+        <DataGrid Name="dgPeople" AutoGenerateColumns="False" 
                   SelectionMode="Single" SelectionUnit="FullRow"
                   SelectionChanged="dgPeople_SelectionChanged"
+                  MouseDoubleClick="dgPeople_MouseDoubleClick"
                   AlternatingRowBackground="WhiteSmoke"
-                  IsReadOnly="True" 
+                  IsReadOnly="True" Margin="0,18,0,54" Grid.RowSpan="2" 
                   >
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
@@ -36,10 +40,10 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <GridSplitter Grid.Row="2" Height="5" HorizontalAlignment="Stretch" Background="Gray"/>
+        <GridSplitter Grid.Row="1" Height="5" HorizontalAlignment="Stretch" Background="Gray" Margin="0,98,0,48"/>
 
-        <DataGrid Name="dgPhones" Grid.Row="3" AutoGenerateColumns="False" 
-                  AlternatingRowBackground="WhiteSmoke">
+        <DataGrid Name="dgPhones" Grid.Row="1" AutoGenerateColumns="False" 
+                  AlternatingRowBackground="WhiteSmoke" Margin="0,102,0,0" Grid.RowSpan="3">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
                 <DataGridTextColumn Header="Абонентская плата" Binding="{Binding AbonentPlata}" Width="*"/>
@@ -48,5 +52,5 @@
             </DataGrid.Columns>
         </DataGrid>
 
-    </Grid> 
+    </Grid>
 </Window>
