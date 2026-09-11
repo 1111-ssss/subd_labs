@@ -6,14 +6,15 @@ using System.Windows.Controls;
 
 namespace lab1
 {
-    /// <summary>
-    /// Interaction logic for MainWindow.xaml
-    /// </summary>
     public partial class MainWindow : Window
     {
-        private string _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? "ничего нет";
+        private List<Person> _people;
+        private string _connectionString;
+
         public MainWindow()
         {
+            DotNetEnv.Env.Load();
+            _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? throw new Exception("нет строки подключения");
             InitializeComponent();
             LoadPeople();
         }
@@ -24,13 +25,12 @@ namespace lab1
             {
                 try
                 {
-                    var people = db.Query<Person>("SELECT * FROM People").ToList();
-                    dgPeople.ItemsSource = people;
+                    _people = db.Query<Person>("SELECT * FROM People").ToList();
+                    dgPeople.ItemsSource = _people;
                 }
                 catch(Exception ex)
                 {
                     MessageBox.Show(ex.Message + "\n" + ex.InnerException?.Message);
-
                 }
             }
         }
@@ -42,7 +42,7 @@ namespace lab1
                 using (var db = new SqlConnection(_connectionString))
                 {
                     var phones = db.Query<Telephone>(
-                        "SELECT * FROM Tel WHERE IDPeople = @id",
+                        "SELECT * FROM View_Tel_Details WHERE IDPeople = @id",
                         new { id = selectedPerson.IDPeople }
                     ).ToList();
 
@@ -55,16 +55,45 @@ namespace lab1
         {
             if (dgPeople.SelectedItem is Person selectedPerson)
             {
-                Window1 editWin = new Window1(selectedPerson);
+                Window1 editWin = new Window1(selectedPerson, _people);
                 editWin.ShowDialog();
-
                 LoadPeople();
             }
         }
 
-        private void Menu_Edit_Click(object sender, RoutedEventArgs e) { /* new EditForm().ShowDialog(); */ }
-        private void Menu_Types_Click(object sender, RoutedEventArgs e) { /* new TypeForm().ShowDialog(); */ }
-        private void Menu_Oplata_Click(object sender, RoutedEventArgs e) { /* new OplataForm().ShowDialog(); */ }
+        private void BtnEditPhones_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgPeople.SelectedItem is Person selectedPerson)
+            {
+                Window1 editWin = new Window1(selectedPerson, _people);
+                editWin.ShowDialog();
+                LoadPeople();
+            }
+            else
+            {
+                MessageBox.Show("Выберите человека!");
+            }
+        }
+
+        private void Menu_Edit_Click(object sender, RoutedEventArgs e)
+        {
+            if (dgPeople.SelectedItem is Person selectedPerson)
+            {
+                Window2 contactsWin = new Window2(selectedPerson, _people);
+                contactsWin.ShowDialog();
+                LoadPeople();
+            }
+            else
+            {
+                MessageBox.Show("Выберите человека!");
+            }
+        }
+        private void Menu_Types_Click(object sender, RoutedEventArgs e)
+        {
+            Window3 typesWin = new Window3();
+            typesWin.ShowDialog();
+        }
+        private void Menu_Oplata_Click(object sender, RoutedEventArgs e) { }
 
 
     }

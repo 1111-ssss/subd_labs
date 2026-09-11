@@ -6,58 +6,96 @@
         xmlns:local="clr-namespace:lab1"
         mc:Ignorable="d"
         Title="Телефонная книжка - работа с данными" Height="450" Width="800">
-    <Grid>
-        <Grid Margin="10">
+<Window.Resources>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Green"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Green"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="Green"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Green"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="Green"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Green"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="Green"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="White"/>
+    </Window.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
-                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Grid Grid.Row="0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
+            <Label Grid.Row="0" Grid.Column="0" Content="Фамилия:"/>
+            <TextBox Name="txtFamily" Grid.Row="0" Grid.Column="1" Margin="5" IsEnabled="False"/>
 
-                <Label Grid.Row="0" Grid.Column="0" Content="Фамилия:"/>
-                <TextBox Name="txtFamily" Grid.Row="0" Grid.Column="1" Margin="5"/>
+            <Label Grid.Row="1" Grid.Column="0" Content="Имя:"/>
+            <TextBox Name="txtName" Grid.Row="1" Grid.Column="1" Margin="5" IsEnabled="False"/>
 
-                <Label Grid.Row="1" Grid.Column="0" Content="Имя:"/>
-                <TextBox Name="txtName" Grid.Row="1" Grid.Column="1" Margin="5"/>
+            <Label Grid.Row="2" Grid.Column="0" Content="Отчество:"/>
+            <TextBox Name="txtSecName" Grid.Row="2" Grid.Column="1" Margin="5" IsEnabled="False"/>
 
-                <Label Grid.Row="2" Grid.Column="0" Content="Отчество:"/>
-                <TextBox Name="txtSecName" Grid.Row="2" Grid.Column="1" Margin="5"/>
+            <Label Grid.Row="0" Grid.Column="2" Content="Пол:"/>
+            <CheckBox Name="chkSex" Grid.Row="0" Grid.Column="3" VerticalAlignment="Center" IsEnabled="False"/>
 
-                <Label Grid.Row="0" Grid.Column="2" Content="Пол:"/>
-                <CheckBox Name="chkSex" Grid.Row="0" Grid.Column="3" VerticalAlignment="Center"/>
+            <Label Grid.Row="1" Grid.Column="2" Content="Дата рождения:"/>
+            <TextBox Name="txtBirthday" Grid.Row="1" Grid.Column="3" Margin="5" IsEnabled="False"/>
 
-                <Label Grid.Row="1" Grid.Column="2" Content="Дата рождения:"/>
-                <TextBox Name="txtBirthday" Grid.Row="1" Grid.Column="3" Margin="5"/>
-
-                <Label Grid.Row="3" Grid.Column="0" Content="Сведения:"/>
-                <TextBox Name="txtNotes" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="5"/>
-            </Grid>
-
-            <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False">
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
-                    <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata}" Width="*"/>
-                    <DataGridTextColumn Header="Стоимость мин" Binding="{Binding Stoimost_Min}" Width="*"/>
-                    <DataGridTextColumn Header="Тип" Binding="{Binding IDType}" Width="*"/>
-                </DataGrid.Columns>
-            </DataGrid>
+            <Label Grid.Row="3" Grid.Column="0" Content="Сведения:"/>
+            <TextBox Name="txtNotes" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="5" IsEnabled="False"/>
             
-            <Button Grid.Row="2" Content="Сохранить" Width="100" HorizontalAlignment="Left" Click="BtnSave_Click"/>
-            <Button Grid.Row="2" Content="Вернуться" Width="100" HorizontalAlignment="Right" Click="BtnClose_Click"/>
+            <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
+                <Button Content="Предыдущий" Click="BtnPrev_Click" Margin="5"/>
+                <Button Content="Следующий" Click="BtnNext_Click" Margin="5"/>
+            </StackPanel>
         </Grid>
+
+        <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False" IsReadOnly="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
+                <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata}" Width="*"/>
+                <DataGridTextColumn Header="Стоимость мин" Binding="{Binding Stoimost_Min}" Width="*"/>
+                <DataGridComboBoxColumn x:Name="colType" Header="Тип" Width="*"
+                    SelectedValueBinding="{Binding IDType, UpdateSourceTrigger=PropertyChanged}"
+                    SelectedValuePath="IDType" DisplayMemberPath="TypeTelName"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
+            <Button Content="Сохранить" Width="100" Click="BtnSavePhones_Click" Margin="5"/>
+            <Button Content="Добавить" Width="100" Click="BtnAddPhone_Click" Margin="5"/>
+            <Button Content="Удалить" Width="100" Click="BtnDeletePhone_Click" Margin="5"/>
+        </StackPanel>
     </Grid>
 </Window>
