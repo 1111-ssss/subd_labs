@@ -93,7 +93,11 @@ namespace lab1
             Window3 typesWin = new Window3();
             typesWin.ShowDialog();
         }
-        private void Menu_Oplata_Click(object sender, RoutedEventArgs e) { }
+        private void Menu_Oplata_Click(object sender, RoutedEventArgs e)
+        {
+            Window4 oplataWin = new Window4();
+            oplataWin.ShowDialog();
+        }
 
 
     }
