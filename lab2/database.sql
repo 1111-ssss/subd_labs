@@ -1,6 +1,7 @@
 -- lab2: база для лабораторной N13 (WPF + Dapper)
--- Запуск: sqlcmd -S .\SQLEXPRESS -i database.sql
+-- Запуск: sqlcmd -S .\SQLEXPRESS -f 65001 -i database.sql
 -- Сервер: .\SQLEXPRESS, база: lab2
+-- Важно: флаг -f 65001 (UTF-8) и N'...' для кириллицы, иначе будут кракозябры.
 
 IF DB_ID('lab2') IS NULL
     CREATE DATABASE lab2;
@@ -23,7 +24,7 @@ CREATE TABLE People (
     Birthday DATE NULL,
     Sex      BIT NOT NULL DEFAULT 0,
     -- Задание 2 (значение по умолчанию): новые сотрудники = "Сотрудник организации"
-    Notes    NVARCHAR(200) NOT NULL DEFAULT 'Сотрудник организации'
+    Notes    NVARCHAR(200) NOT NULL DEFAULT N'Сотрудник организации'
 );
 
 CREATE TABLE TypeTel (
@@ -50,11 +51,11 @@ CREATE TABLE Oplata (
 GO
 
 -- Тестовые данные
-INSERT INTO TypeTel (TypeTel) VALUES ('Мобильный'), ('Домашний'), ('Рабочий');
+INSERT INTO TypeTel (TypeTel) VALUES (N'Мобильный'), (N'Домашний'), (N'Рабочий');
 
 INSERT INTO People (Family, Name, SecName, Birthday, Sex, Notes) VALUES
-('Иванов', 'Иван', 'Иванович', '1990-05-12', 1, 'Сотрудник организации'),
-('Петрова', 'Анна', 'Сергеевна', '1995-11-03', 0, 'Сотрудник организации');
+(N'Иванов', N'Иван', N'Иванович', '1990-05-12', 1, N'Сотрудник организации'),
+(N'Петрова', N'Анна', N'Сергеевна', '1995-11-03', 0, N'Сотрудник организации');
 
 INSERT INTO Tel (IDPeople, Number, IDType, AbonentPlata, Stoimost_Min) VALUES
 (1, '111-11-11', 1, 100.00, 2.50),

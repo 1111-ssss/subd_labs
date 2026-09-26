@@ -16,7 +16,8 @@ Model/OplataFull.cs, lab2.slnx, этот txt. Остальное — точеч�
    - Представления View_Tel_Details (IDType -> TypeName, задание 3)
      и View_Oplata_Full (данные для оплаты, задание 4).
    - Тестовые данные (2 человека, 3 телефона, 3 оплаты).
-   - Запуск: sqlcmd -S .\SQLEXPRESS -i database.sql
+   - Запуск: sqlcmd -S .\SQLEXPRESS -f 65001 -i database.sql
+     (флаг -f 65001 обязателен, иначе кириллица запишется кракозябрами).
 
 2. Model/OplataFull.cs (новый файл).
    - Класс под View_Oplata_Full + вычисляемое свойство (задание 4):
