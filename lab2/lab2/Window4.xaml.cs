@@ -1,36 +1,21 @@
-using Dapper;
 using lab2.Model;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System.Windows;
 
-namespace lab2
+namespace lab2;
+
+public partial class Window4 : Window
 {
-    public partial class Window4 : Window
+    public Window4()
     {
-        private string _connectionString;
-
-        public Window4()
-        {
-            DotNetEnv.Env.Load();
-            _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? throw new Exception("нет строки подключения");
-            InitializeComponent();
-            LoadData();
-        }
-
-        private void LoadData()
-        {
-            using (var db = new SqlConnection(_connectionString))
-            {
-                try
-                {
-                    var data = db.Query<OplataFull>("SELECT * FROM View_Oplata_Full").ToList();
-                    dgOplataFull.ItemsSource = data;
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show("Ошибка загрузки данных (выполните database.sql):\n" + ex.Message);
-                }
-            }
-        }
+        InitializeComponent();
+        LoadData();
     }
+
+    private void LoadData() => App.Database(() =>
+    {
+        using var db = new PhoneBookContext();
+        dgOplataFull.ItemsSource = db.PaymentDetails.AsNoTracking()
+            .OrderBy(o => o.Family).ThenBy(o => o.Number).ToList();
+    });
 }

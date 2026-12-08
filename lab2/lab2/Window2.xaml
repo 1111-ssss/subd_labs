@@ -83,7 +83,7 @@
             </StackPanel>
         </Grid>
 
-        <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False" IsReadOnly="True">
+        <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
                 <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata, StringFormat={}{0:N2} руб.}" Width="*"/>

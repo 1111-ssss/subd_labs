@@ -83,11 +83,11 @@
             </StackPanel>
         </Grid>
 
-        <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False" IsReadOnly="False">
+        <DataGrid Name="dgPhones" Grid.Row="1" Margin="0,10" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" CanUserDeleteRows="False" SelectionMode="Single" SelectionUnit="FullRow">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
-                <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata, StringFormat={}{0:N2} руб.}" Width="*"/>
-                <DataGridTextColumn Header="Стоимость мин" Binding="{Binding Stoimost_Min, StringFormat={}{0:N2} руб.}" Width="*"/>
+                <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number, ValidatesOnExceptions=True}" Width="*"/>
+                <DataGridTextColumn Header="Абон. плата, руб." Binding="{Binding AbonentPlata, StringFormat=N2, ValidatesOnExceptions=True}" Width="*"/>
+                <DataGridTextColumn Header="Стоимость мин., руб." Binding="{Binding Stoimost_Min, StringFormat=N2, ValidatesOnExceptions=True}" Width="*"/>
                 <DataGridComboBoxColumn x:Name="colType" Header="Тип" Width="*"
                     SelectedValueBinding="{Binding IDType, UpdateSourceTrigger=PropertyChanged}"
                     SelectedValuePath="IDType" DisplayMemberPath="TypeTelName"/>

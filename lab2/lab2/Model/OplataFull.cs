@@ -1,6 +1,6 @@
 namespace lab2.Model
 {
-    // Строка окна "Сведения об оплате" (Задание 4, лаб. 13).
+    // Строка представления View_Oplata_Full (задание 4).
     // Total — вычисляемое поле: Абонплата + Цена_минуты * Минуты.
     public class OplataFull
     {
@@ -15,7 +15,6 @@ namespace lab2.Model
         public DateTime? Date_End { get; set; }
         public int Kol_Min { get; set; }
 
-        // Вычисляемое поле (аналог summa() из старой лабы 13)
         public decimal Total => AbonentPlata + Stoimost_Min * Kol_Min;
     }
 }

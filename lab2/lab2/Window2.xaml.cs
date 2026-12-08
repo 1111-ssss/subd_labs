@@ -1,133 +1,125 @@
-using Dapper;
 using lab2.Model;
-using Microsoft.Data.SqlClient;
+using System.Globalization;
 using System.Windows;
 
-namespace lab2
+namespace lab2;
+
+public partial class Window2 : Window
 {
-    public partial class Window2 : Window
+    private readonly List<Person> _people;
+    private int _currentIndex;
+    private Person? Current => _people.Count == 0 ? null : _people[_currentIndex];
+
+    public Window2(Person? person, List<Person> people)
     {
-        private List<Person> _people;
-        private int _currentIndex;
-        private Person _currentPerson;
-        private string _connectionString;
+        InitializeComponent();
+        _people = people;
+        _currentIndex = Math.Max(0, people.FindIndex(p => p.IDPeople == person?.IDPeople));
+        LoadData();
+    }
 
-        public Window2(Person person, List<Person> people = null)
+    private void LoadData()
+    {
+        txtFamily.Text = Current?.Family ?? "";
+        txtName.Text = Current?.Name ?? "";
+        txtSecName.Text = Current?.SecName ?? "";
+        txtBirthday.Text = Current?.Birthday?.ToString("dd.MM.yyyy") ?? "";
+        txtNotes.Text = Current?.Notes ?? "";
+        chkSex.IsChecked = Current?.Sex ?? false;
+        Title = $"Редактирование контактов ({(Current == null ? 0 : _currentIndex + 1)}/{_people.Count})";
+        dgPhones.ItemsSource = null;
+        if (Current != null) App.Database(() =>
         {
-            DotNetEnv.Env.Load();
-            _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? throw new Exception("нет строки подключения");
-            InitializeComponent();
-            _people = (people == null || people.Count == 0) ? new List<Person> { person } : people;
-            _currentIndex = _people.FindIndex(p => p.IDPeople == person.IDPeople);
-            if (_currentIndex < 0)
-                _currentIndex = 0;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
-        }
+            using var db = new PhoneBookContext();
+            dgPhones.ItemsSource = db.LoadPhones(Current.IDPeople);
+        });
+    }
 
-        private void LoadData()
+    private bool SavePerson()
+    {
+        if (Current == null) return true;
+        DateTime? birthday = null;
+        if (!string.IsNullOrWhiteSpace(txtBirthday.Text))
         {
-            txtFamily.Text = _currentPerson.Family;
-            txtName.Text = _currentPerson.Name;
-            txtSecName.Text = _currentPerson.SecName;
-            txtBirthday.Text = _currentPerson.Birthday.ToShortDateString();
-            txtNotes.Text = _currentPerson.Notes;
-            chkSex.IsChecked = _currentPerson.Sex;
-            Title = $"Редактирование контактов - {_currentPerson.Family} {_currentPerson.Name} ({_currentIndex + 1}/{_people.Count})";
-
-            using (var db = new SqlConnection(_connectionString))
+            if (!DateTime.TryParseExact(txtBirthday.Text.Trim(), "dd.MM.yyyy", CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out var date) || date > DateTime.Today)
             {
-                var phones = db.Query<Telephone>(
-                    "SELECT * FROM View_Tel_Details WHERE IDPeople = @id",
-                    new { id = _currentPerson.IDPeople }).ToList();
-                dgPhones.ItemsSource = phones;
+                MessageBox.Show("Введите дату рождения в формате дд.мм.гггг, не позднее сегодняшней, или оставьте поле пустым.");
+                return false;
             }
+            birthday = date;
         }
-
-        private void CollectInputs()
+        if (string.IsNullOrWhiteSpace(txtFamily.Text) || string.IsNullOrWhiteSpace(txtName.Text) ||
+            txtFamily.Text.Length > 50 || txtName.Text.Length > 50 || txtSecName.Text.Length > 50 || txtNotes.Text.Length > 200)
         {
-            _currentPerson.Family = txtFamily.Text;
-            _currentPerson.Name = txtName.Text;
-            _currentPerson.SecName = txtSecName.Text;
-            if (DateTime.TryParse(txtBirthday.Text, out DateTime d))
-                _currentPerson.Birthday = d;
-            _currentPerson.Sex = chkSex.IsChecked == true;
-            _currentPerson.Notes = txtNotes.Text;
+            MessageBox.Show("Фамилия и имя обязательны. ФИО — до 50 символов на поле, сведения — до 200.");
+            return false;
         }
-
-        private void BtnPrev_Click(object sender, RoutedEventArgs e)
+        return App.Database(() =>
         {
-            if (_people == null || _people.Count == 0)
-                return;
-            if (_currentIndex > 0)
-                _currentIndex--;
-            else
-                _currentIndex = _people.Count - 1;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
-        }
+            using var db = new PhoneBookContext();
+            var stored = db.People.Single(p => p.IDPeople == Current.IDPeople);
+            stored.Family = txtFamily.Text.Trim();
+            stored.Name = txtName.Text.Trim();
+            stored.SecName = txtSecName.Text.Trim();
+            stored.Birthday = birthday;
+            stored.Sex = chkSex.IsChecked == true;
+            stored.Notes = txtNotes.Text.Trim();
+            db.SaveChanges();
+            _people[_currentIndex] = stored;
+        });
+    }
 
-        private void BtnNext_Click(object sender, RoutedEventArgs e)
-        {
-            if (_people == null || _people.Count == 0)
-                return;
-            if (_currentIndex < _people.Count - 1)
-                _currentIndex++;
-            else
-                _currentIndex = 0;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
-        }
+    private void BtnPrev_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current == null || !SavePerson()) return;
+        _currentIndex = (_currentIndex + _people.Count - 1) % _people.Count;
+        LoadData();
+    }
 
-        private void BtnSavePerson_Click(object sender, RoutedEventArgs e)
-        {
-            CollectInputs();
-            using (var db = new SqlConnection(_connectionString))
-            {
-                db.Execute(@"UPDATE People SET Family = @Family, Name = @Name, SecName = @SecName, Birthday = @Birthday, Sex = @Sex, Notes = @Notes WHERE IDPeople = @IDPeople", _currentPerson);
-            }
-            _people[_currentIndex] = _currentPerson;
-            MessageBox.Show("Сохранено");
-            LoadData();
-        }
+    private void BtnNext_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current == null || !SavePerson()) return;
+        _currentIndex = (_currentIndex + 1) % _people.Count;
+        LoadData();
+    }
 
-        private void BtnAddPerson_Click(object sender, RoutedEventArgs e)
-        {
-            // Задание 2 (лаб.13): значение по умолчанию для Notes.
-            // То же значение задано в БД: DEFAULT 'Сотрудник организации' (см. database.sql).
-            const string defaultNotes = "Сотрудник организации";
-            using (var db = new SqlConnection(_connectionString))
-            {
-                int newId = db.QuerySingle<int>(@"INSERT INTO People (Family, Name, SecName, Birthday, Sex, Notes) VALUES (@Family, @Name, @SecName, @Birthday, @Sex, @Notes); SELECT CAST(SCOPE_IDENTITY() as int);",
-                    new { Family = "Новый", Name = "Человек", SecName = "", Birthday = DateTime.Today, Sex = false, Notes = defaultNotes });
-                var created = new Person { IDPeople = newId, Family = "Новый", Name = "Человек", SecName = "", Birthday = DateTime.Today, Sex = false, Notes = defaultNotes };
-                _people.Add(created);
-                _currentIndex = _people.Count - 1;
-                _currentPerson = created;
-            }
-            LoadData();
-        }
+    private void BtnSavePerson_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current == null || !SavePerson()) return;
+        MessageBox.Show("Сохранено.");
+        LoadData();
+    }
 
-        private void BtnDeletePerson_Click(object sender, RoutedEventArgs e)
+    private void BtnAddPerson_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SavePerson()) return;
+        if (App.Database(() =>
         {
-            int id = _currentPerson.IDPeople;
-            using (var db = new SqlConnection(_connectionString))
-            {
-                db.Execute("DELETE FROM Oplata WHERE IDTel IN (SELECT IDTel FROM Tel WHERE IDPeople = @id)", new { id });
-                db.Execute("DELETE FROM Tel WHERE IDPeople = @id", new { id });
-                db.Execute("DELETE FROM People WHERE IDPeople = @id", new { id });
-            }
+            using var db = new PhoneBookContext();
+            var created = new Person { Family = "Новый", Name = "Человек", Birthday = DateTime.Today };
+            db.People.Add(created);
+            db.SaveChanges();
+            _people.Add(created);
+            _currentIndex = _people.Count - 1;
+        })) LoadData();
+    }
+
+    private void BtnDeletePerson_Click(object sender, RoutedEventArgs e)
+    {
+        if (Current == null) return;
+        if (MessageBox.Show("Удалить контакт, его телефоны и оплаты?", "Подтверждение",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (App.Database(() =>
+        {
+            using var db = new PhoneBookContext();
+            var phones = db.Phones.Where(p => p.IDPeople == Current.IDPeople);
+            db.Payments.RemoveRange(db.Payments.Where(o => phones.Select(p => p.IDTel).Contains(o.IDTel)));
+            db.Phones.RemoveRange(phones);
+            db.People.Remove(db.People.Single(p => p.IDPeople == Current.IDPeople));
+            db.SaveChanges();
             _people.RemoveAt(_currentIndex);
-            if (_people.Count == 0)
-            {
-                MessageBox.Show("Список пуст");
-                Close();
-                return;
-            }
-            if (_currentIndex >= _people.Count)
-                _currentIndex = _people.Count - 1;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
-        }
+            _currentIndex = Math.Max(0, Math.Min(_currentIndex, _people.Count - 1));
+        })) LoadData();
     }
 }

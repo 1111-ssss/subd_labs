@@ -1,20 +1,19 @@
--- lab2: база для лабораторной N13 (WPF + Dapper)
--- Запуск: sqlcmd -S .\SQLEXPRESS -f 65001 -i database.sql
+-- lab2: база для лабораторной № 2 (WPF + EF Core)
+-- Запуск: sqlcmd -S .\SQLEXPRESS -E -b -f 65001 -i database.sql
+-- Выполняйте весь файл: :ON ERROR EXIT останавливает скрипт и в SSMS (режим SQLCMD).
+:ON ERROR EXIT
 -- Сервер: .\SQLEXPRESS, база: lab2
 -- Важно: флаг -f 65001 (UTF-8) и N'...' для кириллицы, иначе будут кракозябры.
 
-IF DB_ID('lab2') IS NULL
-    CREATE DATABASE lab2;
+IF DB_ID('lab2') IS NOT NULL
+    THROW 50001, N'База lab2 уже существует. Скрипт остановлен: данные не изменены. Используйте отдельную новую учебную БД.', 1;
+GO
+CREATE DATABASE lab2;
 GO
 USE lab2;
 GO
 
--- Таблицы (упрощенно, под код lab2)
-IF OBJECT_ID('Oplata', 'U') IS NOT NULL DROP TABLE Oplata;
-IF OBJECT_ID('Tel', 'U') IS NOT NULL DROP TABLE Tel;
-IF OBJECT_ID('People', 'U') IS NOT NULL DROP TABLE People;
-IF OBJECT_ID('TypeTel', 'U') IS NOT NULL DROP TABLE TypeTel;
-GO
+-- Таблицы новой учебной базы; существующие данные не удаляются.
 
 CREATE TABLE People (
     IDPeople INT IDENTITY(1,1) PRIMARY KEY,
@@ -37,8 +36,8 @@ CREATE TABLE Tel (
     IDPeople     INT NOT NULL REFERENCES People(IDPeople),
     Number       NVARCHAR(20) NOT NULL DEFAULT '000',
     IDType       INT NOT NULL REFERENCES TypeTel(IDType),
-    AbonentPlata DECIMAL(10,2) NOT NULL DEFAULT 0,
-    Stoimost_Min DECIMAL(10,2) NOT NULL DEFAULT 0
+    AbonentPlata DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (AbonentPlata >= 0),
+    Stoimost_Min DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (Stoimost_Min >= 0)
 );
 
 CREATE TABLE Oplata (
@@ -46,7 +45,8 @@ CREATE TABLE Oplata (
     IDTel      INT NOT NULL REFERENCES Tel(IDTel),
     Date_Start DATE NULL,
     Date_End   DATE NULL,
-    Kol_Min    INT NOT NULL DEFAULT 0
+    Kol_Min    INT NOT NULL DEFAULT 0 CHECK (Kol_Min >= 0),
+    CHECK (Date_Start IS NULL OR Date_End IS NULL OR Date_End >= Date_Start)
 );
 GO
 

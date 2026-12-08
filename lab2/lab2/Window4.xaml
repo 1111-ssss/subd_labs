@@ -39,15 +39,15 @@
     </Window.Resources>
     <Grid Margin="10">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" Margin="0,0,0,10" Background="WhiteSmoke">
-            <TextBlock Text="Область фильтров (в разработке)" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+            <TextBlock Text="Всего к оплате = абонентская плата + стоимость минуты × количество минут" Margin="12" TextWrapping="Wrap"/>
         </Border>
 
-        <DataGrid Name="dgOplataFull" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+        <DataGrid Name="dgOplataFull" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
                   AlternatingRowBackground="WhiteSmoke">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
@@ -55,7 +55,7 @@
                 <DataGridTextColumn Header="Тип" Binding="{Binding TypeName}" Width="*"/>
                 <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata, StringFormat={}{0:N2} руб.}" Width="*"/>
                 <DataGridTextColumn Header="Ст. мин" Binding="{Binding Stoimost_Min, StringFormat={}{0:N2} руб.}" Width="*"/>
-                <DataGridTextColumn Header="Мин." Binding="{Binding Kol_Min}" Width="60"/>
+                <DataGridTextColumn Header="Мин." Binding="{Binding Kol_Min, StringFormat=N0}" Width="60"/>
                 <DataGridTextColumn Header="Начало" Binding="{Binding Date_Start, StringFormat=dd.MM.yyyy}" Width="*"/>
                 <DataGridTextColumn Header="Конец" Binding="{Binding Date_End, StringFormat=dd.MM.yyyy}" Width="*"/>
                 <DataGridTextColumn Header="Всего к оплате" Binding="{Binding Total, StringFormat={}{0:N2} руб.}" Width="*"/>

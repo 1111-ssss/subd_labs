@@ -1,122 +1,122 @@
-﻿using Dapper;
 using lab2.Model;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System.Windows;
+using System.Windows.Controls;
 
-namespace lab2
+namespace lab2;
+
+public partial class Window1 : Window
 {
-    public partial class Window1 : Window
+    private readonly List<Person> _people;
+    private List<TypeTel> _types = new();
+    private int _currentIndex;
+    private Person Current => _people[_currentIndex];
+
+    public Window1(Person person, List<Person>? people = null)
     {
-        private List<Person> _people;
-        private List<TypeTel> _types = new();
-        private int _currentIndex;
-        private Person _currentPerson;
-        private string _connectionString;
+        InitializeComponent();
+        _people = people is { Count: > 0 } ? people : new List<Person> { person };
+        _currentIndex = Math.Max(0, _people.FindIndex(p => p.IDPeople == person.IDPeople));
+        LoadData();
+    }
 
-        public Window1(Person person, List<Person> people = null)
+    private void LoadData()
+    {
+        txtFamily.Text = Current.Family;
+        txtName.Text = Current.Name;
+        txtSecName.Text = Current.SecName;
+        txtBirthday.Text = Current.Birthday?.ToString("dd.MM.yyyy") ?? "";
+        txtNotes.Text = Current.Notes;
+        chkSex.IsChecked = Current.Sex;
+        Title = $"Телефоны — {Current.Family} {Current.Name} ({_currentIndex + 1}/{_people.Count})";
+        App.Database(() =>
         {
-            DotNetEnv.Env.Load();
-            _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? throw new Exception("нет строки подключения");
-            InitializeComponent();
-            _people = (people == null || people.Count == 0) ? new List<Person> { person } : people;
-            _currentIndex = _people.FindIndex(p => p.IDPeople == person.IDPeople);
-            if (_currentIndex < 0)
-                _currentIndex = 0;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
+            using var db = new PhoneBookContext();
+            _types = db.Types.AsNoTracking().OrderBy(t => t.TypeTelName).ToList();
+            colType.ItemsSource = _types;
+            dgPhones.ItemsSource = db.LoadPhones(Current.IDPeople);
+        });
+    }
+
+    private bool SavePhones()
+    {
+        if (!dgPhones.CommitEdit(DataGridEditingUnit.Cell, true) ||
+            !dgPhones.CommitEdit(DataGridEditingUnit.Row, true))
+        {
+            MessageBox.Show("Исправьте значения в таблице перед сохранением.");
+            return false;
         }
-
-        private void LoadData()
+        if (dgPhones.ItemsSource is not List<Telephone> phones) return false;
+        if (phones.Any(p => string.IsNullOrWhiteSpace(p.Number) || p.Number.Length > 20 ||
+            p.AbonentPlata < 0 || p.Stoimost_Min < 0 || !_types.Any(t => t.IDType == p.IDType)))
         {
-            txtFamily.Text = _currentPerson.Family;
-            txtName.Text = _currentPerson.Name;
-            txtSecName.Text = _currentPerson.SecName;
-            txtBirthday.Text = _currentPerson.Birthday.ToShortDateString();
-            txtNotes.Text = _currentPerson.Notes;
-            chkSex.IsChecked = _currentPerson.Sex;
-            Title = $"Телефонная книжка - {_currentPerson.Family} {_currentPerson.Name} ({_currentIndex + 1}/{_people.Count})";
-
-            using (var db = new SqlConnection(_connectionString))
+            MessageBox.Show("Введите номер до 20 символов, выберите тип и укажите неотрицательные суммы.");
+            return false;
+        }
+        return App.Database(() =>
+        {
+            using var db = new PhoneBookContext();
+            foreach (var phone in phones)
             {
-                _types = db.Query<TypeTel>("SELECT IDType, TypeTel AS TypeTelName FROM TypeTel").ToList();
-                colType.ItemsSource = _types;
-                var phones = db.Query<Telephone>(
-                    "SELECT * FROM View_Tel_Details WHERE IDPeople = @id",
-                    new { id = _currentPerson.IDPeople }).ToList();
-                dgPhones.ItemsSource = phones;
+                var stored = db.Phones.Single(p => p.IDTel == phone.IDTel && p.IDPeople == Current.IDPeople);
+                stored.Number = phone.Number.Trim();
+                stored.IDType = phone.IDType;
+                stored.AbonentPlata = phone.AbonentPlata;
+                stored.Stoimost_Min = phone.Stoimost_Min;
             }
-        }
+            db.SaveChanges();
+        });
+    }
 
-        private void BtnPrev_Click(object sender, RoutedEventArgs e)
+    private void BtnPrev_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SavePhones()) return;
+        _currentIndex = (_currentIndex + _people.Count - 1) % _people.Count;
+        LoadData();
+    }
+
+    private void BtnNext_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SavePhones()) return;
+        _currentIndex = (_currentIndex + 1) % _people.Count;
+        LoadData();
+    }
+
+    private void BtnAddPhone_Click(object sender, RoutedEventArgs e)
+    {
+        if (_types.Count == 0)
         {
-            if (_people == null || _people.Count == 0)
-                return;
-            dgPhones.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
-            dgPhones.CancelEdit();
-            if (_currentIndex > 0)
-                _currentIndex--;
-            else
-                _currentIndex = _people.Count - 1;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
+            MessageBox.Show("Сначала добавьте тип телефона в справочник.");
+            return;
         }
-
-        private void BtnNext_Click(object sender, RoutedEventArgs e)
+        if (!SavePhones()) return;
+        if (App.Database(() =>
         {
-            if (_people == null || _people.Count == 0)
-                return;
-            dgPhones.CommitEdit(System.Windows.Controls.DataGridEditingUnit.Row, true);
-            dgPhones.CancelEdit();
-            if (_currentIndex < _people.Count - 1)
-                _currentIndex++;
-            else
-                _currentIndex = 0;
-            _currentPerson = _people[_currentIndex];
-            LoadData();
-        }
+            using var db = new PhoneBookContext();
+            db.Phones.Add(new Telephone { IDPeople = Current.IDPeople, Number = "000", IDType = _types[0].IDType });
+            db.SaveChanges();
+        })) LoadData();
+    }
 
-        private void BtnAddPhone_Click(object sender, RoutedEventArgs e)
+    private void BtnSavePhones_Click(object sender, RoutedEventArgs e)
+    {
+        if (!SavePhones()) return;
+        MessageBox.Show("Сохранено.");
+        LoadData();
+    }
+
+    private void BtnDeletePhone_Click(object sender, RoutedEventArgs e)
+    {
+        if (dgPhones.SelectedItem is not Telephone phone) return;
+        if (MessageBox.Show("Удалить телефон и все его оплаты?", "Подтверждение",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
+        if (!SavePhones()) return;
+        if (App.Database(() =>
         {
-            int typeId = _types.Count > 0 ? _types[0].IDType : 1;
-            using (var db = new SqlConnection(_connectionString))
-            {
-                db.Execute("INSERT INTO Tel (IDPeople, Number, IDType) VALUES (@IDPeople, @Number, @IDType)",
-                    new { IDPeople = _currentPerson.IDPeople, Number = "000", IDType = typeId });
-            }
-            LoadData();
-        }
-
-        private void BtnSavePhones_Click(object sender, RoutedEventArgs e)
-        {
-            if (dgPhones.ItemsSource is List<Telephone> phones)
-            {
-                using (var db = new SqlConnection(_connectionString))
-                {
-                    foreach (var phone in phones)
-                    {
-                        db.Execute(@"UPDATE Tel SET Number = @Number, AbonentPlata = @AbonentPlata, Stoimost_Min = @Stoimost_Min, IDType = @IDType WHERE IDTel = @IDTel", phone);
-                    }
-                }
-                MessageBox.Show("Сохранено");
-                LoadData();
-            }
-        }
-
-        private void BtnDeletePhone_Click(object sender, RoutedEventArgs e)
-        {
-            if (dgPhones.SelectedItem is Telephone selectedPhone)
-            {
-                using (var db = new SqlConnection(_connectionString))
-                {
-                    db.Execute("DELETE FROM Oplata WHERE IDTel = @ID; DELETE FROM Tel WHERE IDTel = @ID", new
-                    {
-                        ID = selectedPhone.IDTel,
-                    });
-                }
-                LoadData();
-            }
-        }
-
+            using var db = new PhoneBookContext();
+            db.Payments.RemoveRange(db.Payments.Where(o => o.IDTel == phone.IDTel));
+            db.Phones.Remove(db.Phones.Single(p => p.IDTel == phone.IDTel));
+            db.SaveChanges();
+        })) LoadData();
     }
 }
-

@@ -66,9 +66,9 @@
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
                 <DataGridTextColumn Header="Имя" Binding="{Binding Name}" Width="*"/>
                 <DataGridTextColumn Header="Отчество" Binding="{Binding SecName}" Width="*"/>
-                <!-- Задание 1 (лаб.13): формат даты -->
+                <!-- Задание 1: формат даты -->
                 <DataGridTextColumn Header="Дата рождения" Binding="{Binding Birthday, StringFormat=dd.MM.yyyy}" Width="*"/>
-                <!-- Задание 1 (лаб.13): логический тип отдельным чекбоксом -->
+                <!-- Задание 1: логический тип -->
                 <DataGridCheckBoxColumn Header="Пол (м)" Binding="{Binding Sex}" Width="60"/>
                 <DataGridTextColumn Header="Сведения" Binding="{Binding Notes}" Width="*"/>
             </DataGrid.Columns>
@@ -78,7 +78,7 @@
 
         <DataGrid Name="dgPhones" Grid.Row="3" AutoGenerateColumns="False" 
                   AlternatingRowBackground="WhiteSmoke"
-                  IsReadOnly="True">
+                  IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Номер телефона" Binding="{Binding Number}" Width="*"/>
                 <DataGridTextColumn Header="Абонентская плата" Binding="{Binding AbonentPlata, StringFormat={}{0:N2} руб.}" Width="*"/>
