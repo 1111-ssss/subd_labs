@@ -1,20 +1,19 @@
--- lab3: база для лабораторной N14 (WPF + Dapper)
--- Запуск: sqlcmd -S .\SQLEXPRESS -f 65001 -i database.sql
+-- lab3: база для лабораторной № 3 (WPF + EF Core)
+-- Запуск: sqlcmd -S .\SQLEXPRESS -E -b -f 65001 -i database.sql
+-- Выполняйте весь файл: :ON ERROR EXIT останавливает скрипт и в SSMS (режим SQLCMD).
+:ON ERROR EXIT
 -- Сервер: .\SQLEXPRESS, база: lab3
 -- Важно: флаг -f 65001 (UTF-8) и N'...' для кириллицы, иначе будут кракозябры.
 
-IF DB_ID('lab3') IS NULL
-    CREATE DATABASE lab3;
+IF DB_ID('lab3') IS NOT NULL
+    THROW 50001, N'База lab3 уже существует. Скрипт остановлен: данные не изменены. Используйте отдельную новую учебную БД.', 1;
+GO
+CREATE DATABASE lab3;
 GO
 USE lab3;
 GO
 
--- Таблицы (упрощенно, под код lab3)
-IF OBJECT_ID('Oplata', 'U') IS NOT NULL DROP TABLE Oplata;
-IF OBJECT_ID('Tel', 'U') IS NOT NULL DROP TABLE Tel;
-IF OBJECT_ID('People', 'U') IS NOT NULL DROP TABLE People;
-IF OBJECT_ID('TypeTel', 'U') IS NOT NULL DROP TABLE TypeTel;
-GO
+-- Таблицы новой учебной базы; существующие данные не удаляются.
 
 CREATE TABLE People (
     IDPeople INT IDENTITY(1,1) PRIMARY KEY,
@@ -23,6 +22,7 @@ CREATE TABLE People (
     SecName  NVARCHAR(50) NULL,
     Birthday DATE NULL,
     Sex      BIT NOT NULL DEFAULT 0,
+    -- Задание 2 (значение по умолчанию): новые сотрудники = "Сотрудник организации"
     Notes    NVARCHAR(200) NOT NULL DEFAULT N'Сотрудник организации'
 );
 
@@ -36,8 +36,8 @@ CREATE TABLE Tel (
     IDPeople     INT NOT NULL REFERENCES People(IDPeople),
     Number       NVARCHAR(20) NOT NULL DEFAULT '000',
     IDType       INT NOT NULL REFERENCES TypeTel(IDType),
-    AbonentPlata DECIMAL(10,2) NOT NULL DEFAULT 0,
-    Stoimost_Min DECIMAL(10,2) NOT NULL DEFAULT 0
+    AbonentPlata DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (AbonentPlata >= 0),
+    Stoimost_Min DECIMAL(10,2) NOT NULL DEFAULT 0 CHECK (Stoimost_Min >= 0)
 );
 
 CREATE TABLE Oplata (
@@ -45,7 +45,8 @@ CREATE TABLE Oplata (
     IDTel      INT NOT NULL REFERENCES Tel(IDTel),
     Date_Start DATE NULL,
     Date_End   DATE NULL,
-    Kol_Min    INT NOT NULL DEFAULT 0
+    Kol_Min    INT NOT NULL DEFAULT 0 CHECK (Kol_Min >= 0),
+    CHECK (Date_Start IS NULL OR Date_End IS NULL OR Date_End >= Date_Start)
 );
 GO
 
@@ -67,7 +68,7 @@ INSERT INTO Oplata (IDTel, Date_Start, Date_End, Kol_Min) VALUES
 (3, '2024-01-01', '2024-01-31', 100);
 GO
 
--- Представление для подстановочного поля:
+-- Представление для подстановочного поля (Задание 3):
 -- вместо IDType показываем название типа TypeName
 IF OBJECT_ID('View_Tel_Details', 'V') IS NOT NULL DROP VIEW View_Tel_Details;
 GO
@@ -80,12 +81,14 @@ FROM Tel t
 JOIN TypeTel tt ON tt.IDType = t.IDType;
 GO
 
--- Представление для окна "Сведения об оплате":
--- вычисляемое поле Total считается в C# (см. Model/OplataFull.cs)
+-- Представление для окна "Сведения об оплате" (Задание 4):
+-- вычисляемое поле Total считается в C# (см. Model/OplataFull.cs),
+-- здесь только исходные данные для формулы: AbonentPlata + Stoimost_Min * Kol_Min
 IF OBJECT_ID('View_Oplata_Full', 'V') IS NOT NULL DROP VIEW View_Oplata_Full;
 GO
 CREATE VIEW View_Oplata_Full AS
 SELECT
+    o.IDOplata, t.IDTel,
     p.Family, p.Name, p.SecName,
     t.Number,
     tt.TypeTel AS TypeName,

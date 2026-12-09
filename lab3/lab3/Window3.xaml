@@ -47,19 +47,21 @@
         <DataGrid Name="dgTypes" Grid.Row="0" AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" SelectionUnit="FullRow">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="ID" Binding="{Binding IDType}" Width="100"/>
                 <DataGridTextColumn Header="Название типа" Binding="{Binding TypeTelName}" Width="*"/>
             </DataGrid.Columns>
         </DataGrid>
 
-        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
-            <Label Content="Новый тип:" VerticalAlignment="Center"/>
+        <StackPanel x:Name="editor" Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+            <Label Content="Название типа:" Target="{Binding ElementName=txtNewType}" VerticalAlignment="Center"/>
             <TextBox Name="txtNewType" Width="250" Margin="5,0"/>
         </StackPanel>
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,10,0,0">
-            <Button Content="Добавить" Width="100" Click="BtnAdd_Click" Margin="5"/>
-            <Button Content="Удалить" Width="100" Click="BtnDelete_Click" Margin="5"/>
+            <Button x:Name="btnAdd" Content="Добавить" Width="100" Click="BtnAdd_Click" Margin="5"/>
+            <Button x:Name="btnEdit" Content="Изменить" Width="100" Click="BtnEdit_Click" Margin="5"/>
+            <Button x:Name="btnDelete" Content="Удалить" Width="100" Click="BtnDelete_Click" Margin="5"/>
+            <Button x:Name="btnApply" Content="Применить" Width="100" Click="BtnApply_Click" Margin="5"/>
+            <Button x:Name="btnCancel" Content="Отменить" Width="100" Click="BtnCancel_Click" Margin="5"/>
         </StackPanel>
     </Grid>
 </Window>

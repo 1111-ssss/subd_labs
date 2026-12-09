@@ -1,4 +1,4 @@
-﻿namespace lab3.Model
+namespace lab3.Model
 {
     public class TypeTel
     {

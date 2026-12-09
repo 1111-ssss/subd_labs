@@ -1,86 +1,92 @@
-using Dapper;
 using lab3.Model;
-using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using System.Windows;
 
-namespace lab3
+namespace lab3;
+
+public partial class Window3 : Window
 {
-    public partial class Window3 : Window
+    private int? _editingId;
+
+    public Window3()
     {
-        private string _connectionString;
+        InitializeComponent();
+        SetEditing(false);
+        LoadTypes();
+    }
 
-        public Window3()
+    private void LoadTypes() => App.Database(() =>
+    {
+        using var db = new PhoneBookContext();
+        dgTypes.ItemsSource = db.Types.AsNoTracking().OrderBy(t => t.TypeTelName).ToList();
+    });
+
+    private void SetEditing(bool editing)
+    {
+        editor.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
+        btnApply.Visibility = btnCancel.Visibility = editor.Visibility;
+        dgTypes.IsEnabled = btnAdd.IsEnabled = btnEdit.IsEnabled = btnDelete.IsEnabled = !editing;
+    }
+
+    private void BtnAdd_Click(object sender, RoutedEventArgs e)
+    {
+        _editingId = null;
+        txtNewType.Clear();
+        SetEditing(true);
+        txtNewType.Focus();
+    }
+
+    private void BtnEdit_Click(object sender, RoutedEventArgs e)
+    {
+        if (dgTypes.SelectedItem is not TypeTel selected)
         {
-            DotNetEnv.Env.Load();
-            _connectionString = Environment.GetEnvironmentVariable("ConnectionString") ?? throw new Exception("нет строки подключения");
-            InitializeComponent();
-            LoadTypes();
+            MessageBox.Show("Выберите тип для изменения.");
+            return;
         }
+        _editingId = selected.IDType;
+        txtNewType.Text = selected.TypeTelName;
+        SetEditing(true);
+        txtNewType.Focus();
+    }
 
-        private void LoadTypes()
+    private void BtnApply_Click(object sender, RoutedEventArgs e)
+    {
+        string name = txtNewType.Text.Trim();
+        if (name.Length == 0 || name.Length > 50)
         {
-            using (var db = new SqlConnection(_connectionString))
-            {
-                var types = db.Query<TypeTel>("SELECT IDType, TypeTel AS TypeTelName FROM TypeTel").ToList();
-                dgTypes.ItemsSource = types;
-            }
+            MessageBox.Show("Введите название типа от 1 до 50 символов.");
+            return;
         }
-
-        private void BtnAdd_Click(object sender, RoutedEventArgs e)
+        if (!App.Database(() =>
         {
-            string name = txtNewType.Text.Trim();
-            if (string.IsNullOrEmpty(name))
-            {
-                MessageBox.Show("Не все обязательные поля заполнены (Название типа)!", "Ошибка",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
-                return;
-            }
-            try
-            {
-                using (var db = new SqlConnection(_connectionString))
-                {
-                    db.Execute("INSERT INTO TypeTel (TypeTel) VALUES (@name)", new { name });
-                }
-                txtNewType.Clear();
-                LoadTypes();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private void BtnDelete_Click(object sender, RoutedEventArgs e)
-        {
-            if (dgTypes.SelectedItem is TypeTel selected)
-            {
-                // Лаб.14: подтверждение удаления модальным окном
-                if (!ConfirmDelete.Ask($"Удалить тип \"{selected.TypeTelName}\"?"))
-                    return;
-                try
-                {
-                    using (var db = new SqlConnection(_connectionString))
-                    {
-                        int cnt = db.QuerySingle<int>("SELECT COUNT(*) FROM Tel WHERE IDType = @id", new { id = selected.IDType });
-                        if (cnt > 0)
-                        {
-                            MessageBox.Show("Тип не может быть удален, так как он используется!", "Ошибка",
-                                MessageBoxButton.OK, MessageBoxImage.Error);
-                            return;
-                        }
-                        db.Execute("DELETE FROM TypeTel WHERE IDType = @id", new { id = selected.IDType });
-                    }
-                    LoadTypes();
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-            }
+            using var db = new PhoneBookContext();
+            if (_editingId is int id)
+                db.Types.Single(t => t.IDType == id).TypeTelName = name;
             else
-            {
-                MessageBox.Show("Выберите тип для удаления!");
-            }
+                db.Types.Add(new TypeTel { TypeTelName = name });
+            db.SaveChanges();
+        })) return;
+        SetEditing(false);
+        LoadTypes();
+    }
+
+    private void BtnCancel_Click(object sender, RoutedEventArgs e) => SetEditing(false);
+
+    private void BtnDelete_Click(object sender, RoutedEventArgs e)
+    {
+        if (dgTypes.SelectedItem is not TypeTel selected)
+        {
+            MessageBox.Show("Выберите тип для удаления.");
+            return;
         }
+        if (!ConfirmDelete.Ask(this, $"Удалить тип «{selected.TypeTelName}»?")) return;
+        if (App.Database(() =>
+        {
+            using var db = new PhoneBookContext();
+            if (db.Phones.Any(p => p.IDType == selected.IDType))
+                throw new InvalidOperationException("Тип используется телефонами. Сначала смените их тип.");
+            db.Types.Remove(db.Types.Single(t => t.IDType == selected.IDType));
+            db.SaveChanges();
+        })) LoadTypes();
     }
 }

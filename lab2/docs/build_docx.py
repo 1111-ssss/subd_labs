@@ -61,6 +61,7 @@ def build(source):
     code, rows = False, []
     code_paragraphs = []
     table_number = 0
+    pictures = 0
 
     def table():
         nonlocal table_number
@@ -95,6 +96,21 @@ def build(source):
         doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
     for line in lines:
+        if line.startswith("!["):
+            table()
+            match = re.match(r"!\[(.*?)\]\((.*?)\)$", line)
+            assert match, line
+            doc.add_picture(str(source.parent / match.group(2)), width=Cm(16))
+            picture = doc.paragraphs[-1]
+            picture.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            picture.paragraph_format.first_line_indent = Cm(0)
+            picture.paragraph_format.keep_with_next = True
+            pictures += 1
+            caption = doc.add_paragraph(f"Рисунок {pictures} – {match.group(1)}")
+            caption.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            caption.paragraph_format.first_line_indent = Cm(0)
+            caption.paragraph_format.space_after = Pt(10)
+            continue
         if line.startswith("```"):
             table()
             code = not code
@@ -126,8 +142,9 @@ def build(source):
             doc.add_paragraph(line)
     table()
     assert not code, "Unclosed code block"
-    assert len(doc.tables) >= 8, "Expected teaching tables"
+    assert len(doc.tables) >= 7, "Expected teaching tables"
     assert any("Контрольные вопросы" in p.text for p in doc.paragraphs)
+    assert pictures >= 4, "Expected screenshots"
     assert normal.font.name == "Times New Roman"
     assert normal.font.size == Pt(14)
     assert abs(section.left_margin.cm - 3) < 0.01

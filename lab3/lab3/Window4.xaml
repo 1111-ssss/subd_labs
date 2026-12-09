@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
         Icon="Resources/app.png"
-        Title="Сведения об оплате" Height="500" Width="900">
+        Title="Сведения об оплате" Height="600" Width="1100" MinWidth="850" MinHeight="450">
     <Window.Resources>
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -39,15 +39,34 @@
     </Window.Resources>
     <Grid Margin="10">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
         <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" Margin="0,0,0,10" Background="WhiteSmoke">
-            <TextBlock Text="Область фильтров (в разработке)" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="Gray"/>
+            <TextBlock Text="Всего к оплате = абонентская плата + стоимость минуты × количество минут" Margin="12" TextWrapping="Wrap"/>
         </Border>
 
-        <DataGrid Name="dgOplataFull" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True"
+        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+            <Button x:Name="btnAdd" Content="Добавить" Click="BtnAdd_Click" Padding="12,5" Margin="0,0,8,0"/>
+            <Button x:Name="btnEdit" Content="Изменить" Click="BtnEdit_Click" Padding="12,5" Margin="0,0,8,0"/>
+            <Button x:Name="btnDelete" Content="Удалить" Click="BtnDelete_Click" Padding="12,5" Margin="0,0,8,0"/>
+            <Button x:Name="btnApply" Content="Применить" Click="BtnApply_Click" Padding="12,5" Margin="0,0,8,0"/>
+            <Button x:Name="btnCancel" Content="Отменить" Click="BtnCancel_Click" Padding="12,5"/>
+        </WrapPanel>
+        <WrapPanel x:Name="editor" Grid.Row="2" Margin="0,0,0,8">
+            <Label Content="Телефон:" Target="{Binding ElementName=cbPhone}"/>
+            <ComboBox x:Name="cbPhone" Width="250" DisplayMemberPath="Caption" SelectedValuePath="IDTel"/>
+            <Label Content="Начало:" Target="{Binding ElementName=dateStart}"/>
+            <DatePicker x:Name="dateStart" Width="125"/>
+            <Label Content="Конец:" Target="{Binding ElementName=dateEnd}"/>
+            <DatePicker x:Name="dateEnd" Width="125"/>
+            <Label Content="Минуты:" Target="{Binding ElementName=txtMinutes}"/>
+            <TextBox x:Name="txtMinutes" Width="80"/>
+        </WrapPanel>
+        <DataGrid Name="dgOplataFull" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
                   AlternatingRowBackground="WhiteSmoke">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
@@ -55,7 +74,7 @@
                 <DataGridTextColumn Header="Тип" Binding="{Binding TypeName}" Width="*"/>
                 <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata, StringFormat={}{0:N2} руб.}" Width="*"/>
                 <DataGridTextColumn Header="Ст. мин" Binding="{Binding Stoimost_Min, StringFormat={}{0:N2} руб.}" Width="*"/>
-                <DataGridTextColumn Header="Мин." Binding="{Binding Kol_Min}" Width="60"/>
+                <DataGridTextColumn Header="Мин." Binding="{Binding Kol_Min, StringFormat=N0}" Width="60"/>
                 <DataGridTextColumn Header="Начало" Binding="{Binding Date_Start, StringFormat=dd.MM.yyyy}" Width="*"/>
                 <DataGridTextColumn Header="Конец" Binding="{Binding Date_End, StringFormat=dd.MM.yyyy}" Width="*"/>
                 <DataGridTextColumn Header="Всего к оплате" Binding="{Binding Total, StringFormat={}{0:N2} руб.}" Width="*"/>
