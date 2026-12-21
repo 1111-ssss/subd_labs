@@ -21,7 +21,7 @@ def build(source):
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     normal.paragraph_format.first_line_indent = Cm(1.25)
     normal.paragraph_format.space_after = Pt(0)
-    normal.paragraph_format.line_spacing = 1.5
+    normal.paragraph_format.line_spacing = 1
     for name, size in [("Title", 18), ("Heading 1", 14), ("Heading 2", 14)]:
         style = doc.styles[name]
         style.font.name, style.font.size = "Times New Roman", Pt(size)
@@ -37,7 +37,7 @@ def build(source):
         style.font.bold = True
         style.paragraph_format.first_line_indent = Cm(0)
         style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER if name == "Title" else WD_ALIGN_PARAGRAPH.LEFT
-        style.paragraph_format.line_spacing = 1.5
+        style.paragraph_format.line_spacing = 1
         style.paragraph_format.space_before = Pt(12)
         style.paragraph_format.space_after = Pt(6)
         style.paragraph_format.keep_with_next = True
@@ -58,6 +58,9 @@ def build(source):
     footer._p.append(field)
 
     lines = source.read_text(encoding="utf-8").splitlines()
+    assert not any(line.startswith("```") for line in lines), (
+        "Code must be included as screenshots, not as text code blocks"
+    )
     code, rows = False, []
     code_paragraphs = []
     table_number = 0
@@ -149,7 +152,7 @@ def build(source):
     assert normal.font.size == Pt(14)
     assert abs(section.left_margin.cm - 3) < 0.01
     doc.core_properties.title = "Лабораторная работа № 3. WPF и Entity Framework Core"
-    doc.core_properties.subject = "Добавление, изменение, отмена и удаление данных"
+    doc.core_properties.subject = "Фильтрация записей на форме «Сведения об оплате»"
     doc.core_properties.language = "ru-RU"
     output = source.with_suffix(".docx")
     doc.save(output)

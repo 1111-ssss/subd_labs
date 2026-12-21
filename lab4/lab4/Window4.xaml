@@ -1,0 +1,149 @@
+<Window x:Class="lab4.Window4"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:lab4"
+        mc:Ignorable="d"
+        WindowStartupLocation="CenterScreen"
+        Icon="Resources/app.png"
+        Loaded="Window4_Loaded"
+        Title="Сведения об оплате" Height="650" Width="1100" MinWidth="850" MinHeight="550">
+    <Window.Resources>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="Green"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+        <Style TargetType="DataGridRow">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Green"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="Green"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGridCell">
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="Green"/>
+                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="BorderBrush" Value="Green"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="Green"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="White"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightBrushKey}" Color="Green"/>
+        <SolidColorBrush x:Key="{x:Static SystemColors.InactiveSelectionHighlightTextBrushKey}" Color="White"/>
+    </Window.Resources>
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Панель фильтров -->
+        <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" Background="WhiteSmoke"
+                Padding="8,4,8,0" Margin="0,0,0,8">
+            <WrapPanel>
+                <GroupBox Header="Поиск по полу" Padding="6,2" Margin="0,0,8,8" VerticalContentAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="rbMale" Content="Мужчины" Margin="0,0,8,0" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbFemale" Content="Женщины" Margin="0,0,8,0" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbAll" Content="Все" IsChecked="True" Checked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по первым буквам фамилии" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Фамилия на букву" VerticalAlignment="Center"/>
+                        <TextBox x:Name="txtPrefix" Width="110" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                        <CheckBox x:Name="chkPrefix" Content="Применить фильтр" Margin="10,0,0,0"
+                                  VerticalAlignment="Center" Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по дате" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Label Content="Начало периода" VerticalAlignment="Center"/>
+                            <DatePicker x:Name="dpFrom" Width="125" SelectedDateChanged="FilterType_Changed"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Label Content="Конец периода" VerticalAlignment="Center"/>
+                            <DatePicker x:Name="dpTo" Width="125" SelectedDateChanged="FilterType_Changed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="chkDate" Content="Применить фильтр" Margin="0,4,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по сумме к оплате" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Label Content="От" VerticalAlignment="Center"/>
+                            <TextBox x:Name="txtSumFrom" Width="90" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Label Content="До" VerticalAlignment="Center"/>
+                            <TextBox x:Name="txtSumTo" Width="90" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="chkSum" Content="Применить фильтр" Margin="0,4,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по типу телефона" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel>
+                        <ComboBox x:Name="cbFilterType" Width="180" DisplayMemberPath="TypeTelName"
+                                  SelectedValuePath="IDType" SelectionChanged="FilterType_Changed"/>
+                        <CheckBox x:Name="chkType" Content="Применить фильтр" Margin="0,4,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Живой поиск (по фамилии)" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Фамилия" VerticalAlignment="Center"/>
+                        <TextBox x:Name="txtLive" Width="150" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+            </WrapPanel>
+        </Border>
+
+
+        <!-- Экспорт (лабораторная работа № 4): можно выгрузить отфильтрованные, все или выбранную запись. -->
+        <Border Grid.Row="1" BorderBrush="LightGray" BorderThickness="1" Background="WhiteSmoke"
+                Padding="8,4,8,4" Margin="0,0,0,8">
+            <WrapPanel VerticalAlignment="Center">
+                <Label Content="Что экспортировать:" VerticalAlignment="Center"/>
+                <ComboBox x:Name="cbExportScope" Width="220" SelectedIndex="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                    <ComboBoxItem Content="Отфильтрованные записи"/>
+                    <ComboBoxItem Content="Все записи"/>
+                    <ComboBoxItem Content="Выбранная запись"/>
+                </ComboBox>
+                <Button x:Name="btnExportExcel" Content="Экспорт в Excel…" Click="BtnExportExcel_Click"
+                        Padding="12,5" Margin="0,0,8,0"/>
+            </WrapPanel>
+        </Border>
+
+        <DataGrid Name="dgOplataFull" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+                  AlternatingRowBackground="WhiteSmoke">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
+                <DataGridTextColumn Header="Телефон" Binding="{Binding Number}" Width="*"/>
+                <DataGridTextColumn Header="Тип" Binding="{Binding TypeName}" Width="*"/>
+                <DataGridTextColumn Header="Абон. плата" Binding="{Binding AbonentPlata, StringFormat={}{0:N2} руб.}" Width="*"/>
+                <DataGridTextColumn Header="Ст. мин" Binding="{Binding Stoimost_Min, StringFormat={}{0:N2} руб.}" Width="*"/>
+                <DataGridTextColumn Header="Мин." Binding="{Binding Kol_Min, StringFormat=N0}" Width="60"/>
+                <DataGridTextColumn Header="Начало" Binding="{Binding Date_Start, StringFormat=dd.MM.yyyy}" Width="*"/>
+                <DataGridTextColumn Header="Конец" Binding="{Binding Date_End, StringFormat=dd.MM.yyyy}" Width="*"/>
+                <DataGridTextColumn Header="Всего к оплате" Binding="{Binding Total, StringFormat={}{0:N2} руб.}" Width="*"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Window>
+

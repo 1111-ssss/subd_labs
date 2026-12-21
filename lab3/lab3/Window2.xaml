@@ -1,4 +1,4 @@
-<Window x:Class="lab3.Window2"
+﻿<Window x:Class="lab3.Window2"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -78,8 +78,8 @@
             <TextBox Name="txtNotes" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3" Margin="5"/>
 
             <StackPanel Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal">
-                <Button x:Name="btnPrev" Content="Предыдущий" Click="BtnPrev_Click" Margin="5"/>
-                <Button x:Name="btnNext" Content="Следующий" Click="BtnNext_Click" Margin="5"/>
+                <Button Content="Предыдущий" Click="BtnPrev_Click" Margin="5"/>
+                <Button Content="Следующий" Click="BtnNext_Click" Margin="5"/>
             </StackPanel>
         </Grid>
 
@@ -94,9 +94,8 @@
 
         <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left">
             <Button Content="Сохранить" Width="100" Click="BtnSavePerson_Click" Margin="5"/>
-            <Button Content="Отменить" Width="100" Click="BtnCancelPerson_Click" Margin="5"/>
-            <Button x:Name="btnAdd" Content="Добавить" Width="100" Click="BtnAddPerson_Click" Margin="5"/>
-            <Button x:Name="btnDelete" Content="Удалить" Width="100" Click="BtnDeletePerson_Click" Margin="5"/>
+            <Button Content="Добавить" Width="100" Click="BtnAddPerson_Click" Margin="5"/>
+            <Button Content="Удалить" Width="100" Click="BtnDeletePerson_Click" Margin="5"/>
         </StackPanel>
     </Grid>
 </Window>

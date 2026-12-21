@@ -88,8 +88,8 @@ IF OBJECT_ID('View_Oplata_Full', 'V') IS NOT NULL DROP VIEW View_Oplata_Full;
 GO
 CREATE VIEW View_Oplata_Full AS
 SELECT
-    o.IDOplata, t.IDTel,
-    p.Family, p.Name, p.SecName,
+    t.IDType,
+    p.Family, p.Name, p.SecName, p.Sex,
     t.Number,
     tt.TypeTel AS TypeName,
     t.AbonentPlata, t.Stoimost_Min,

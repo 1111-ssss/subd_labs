@@ -7,7 +7,8 @@
         mc:Ignorable="d"
         WindowStartupLocation="CenterScreen"
         Icon="Resources/app.png"
-        Title="Сведения об оплате" Height="600" Width="1100" MinWidth="850" MinHeight="450">
+        Loaded="Window4_Loaded"
+        Title="Сведения об оплате" Height="650" Width="1100" MinWidth="850" MinHeight="550">
     <Window.Resources>
         <Style TargetType="DataGridColumnHeader">
             <Setter Property="HorizontalContentAlignment" Value="Center"/>
@@ -40,33 +41,79 @@
     <Grid Margin="10">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" Margin="0,0,0,10" Background="WhiteSmoke">
-            <TextBlock Text="Всего к оплате = абонентская плата + стоимость минуты × количество минут" Margin="12" TextWrapping="Wrap"/>
+        <!-- Панель фильтров -->
+        <Border Grid.Row="0" BorderBrush="LightGray" BorderThickness="1" Background="WhiteSmoke"
+                Padding="8,4,8,0" Margin="0,0,0,8">
+            <WrapPanel>
+                <GroupBox Header="Поиск по полу" Padding="6,2" Margin="0,0,8,8" VerticalContentAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="rbMale" Content="Мужчины" Margin="0,0,8,0" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbFemale" Content="Женщины" Margin="0,0,8,0" Checked="Filter_Changed"/>
+                        <RadioButton x:Name="rbAll" Content="Все" IsChecked="True" Checked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по первым буквам фамилии" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Фамилия на букву" VerticalAlignment="Center"/>
+                        <TextBox x:Name="txtPrefix" Width="110" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                        <CheckBox x:Name="chkPrefix" Content="Применить фильтр" Margin="10,0,0,0"
+                                  VerticalAlignment="Center" Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по дате" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Label Content="Начало периода" VerticalAlignment="Center"/>
+                            <DatePicker x:Name="dpFrom" Width="125" SelectedDateChanged="FilterType_Changed"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Label Content="Конец периода" VerticalAlignment="Center"/>
+                            <DatePicker x:Name="dpTo" Width="125" SelectedDateChanged="FilterType_Changed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="chkDate" Content="Применить фильтр" Margin="0,4,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по сумме к оплате" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <Label Content="От" VerticalAlignment="Center"/>
+                            <TextBox x:Name="txtSumFrom" Width="90" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Label Content="До" VerticalAlignment="Center"/>
+                            <TextBox x:Name="txtSumTo" Width="90" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                        </StackPanel>
+                        <CheckBox x:Name="chkSum" Content="Применить фильтр" Margin="0,4,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Поиск по типу телефона" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel>
+                        <ComboBox x:Name="cbFilterType" Width="180" DisplayMemberPath="TypeTelName"
+                                  SelectedValuePath="IDType" SelectionChanged="FilterType_Changed"/>
+                        <CheckBox x:Name="chkType" Content="Применить фильтр" Margin="0,4,0,0"
+                                  Checked="Filter_Changed" Unchecked="Filter_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Живой поиск (по фамилии)" Padding="6,2" Margin="0,0,8,8">
+                    <StackPanel Orientation="Horizontal">
+                        <Label Content="Фамилия" VerticalAlignment="Center"/>
+                        <TextBox x:Name="txtLive" Width="150" VerticalAlignment="Center" TextChanged="FilterText_Changed"/>
+                    </StackPanel>
+                </GroupBox>
+            </WrapPanel>
         </Border>
 
-        <WrapPanel Grid.Row="1" Margin="0,0,0,8">
-            <Button x:Name="btnAdd" Content="Добавить" Click="BtnAdd_Click" Padding="12,5" Margin="0,0,8,0"/>
-            <Button x:Name="btnEdit" Content="Изменить" Click="BtnEdit_Click" Padding="12,5" Margin="0,0,8,0"/>
-            <Button x:Name="btnDelete" Content="Удалить" Click="BtnDelete_Click" Padding="12,5" Margin="0,0,8,0"/>
-            <Button x:Name="btnApply" Content="Применить" Click="BtnApply_Click" Padding="12,5" Margin="0,0,8,0"/>
-            <Button x:Name="btnCancel" Content="Отменить" Click="BtnCancel_Click" Padding="12,5"/>
-        </WrapPanel>
-        <WrapPanel x:Name="editor" Grid.Row="2" Margin="0,0,0,8">
-            <Label Content="Телефон:" Target="{Binding ElementName=cbPhone}"/>
-            <ComboBox x:Name="cbPhone" Width="250" DisplayMemberPath="Caption" SelectedValuePath="IDTel"/>
-            <Label Content="Начало:" Target="{Binding ElementName=dateStart}"/>
-            <DatePicker x:Name="dateStart" Width="125"/>
-            <Label Content="Конец:" Target="{Binding ElementName=dateEnd}"/>
-            <DatePicker x:Name="dateEnd" Width="125"/>
-            <Label Content="Минуты:" Target="{Binding ElementName=txtMinutes}"/>
-            <TextBox x:Name="txtMinutes" Width="80"/>
-        </WrapPanel>
-        <DataGrid Name="dgOplataFull" Grid.Row="3" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
+        <DataGrid Name="dgOplataFull" Grid.Row="1" AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" SelectionUnit="FullRow"
                   AlternatingRowBackground="WhiteSmoke">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Family}" Width="*"/>
@@ -82,3 +129,4 @@
         </DataGrid>
     </Grid>
 </Window>
+

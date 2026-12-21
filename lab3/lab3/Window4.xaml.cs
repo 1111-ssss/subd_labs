@@ -1,110 +1,84 @@
 using lab3.Model;
 using Microsoft.EntityFrameworkCore;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace lab3;
 
 public partial class Window4 : Window
 {
-    private int? _editingId;
-
     public Window4()
     {
         InitializeComponent();
-        SetEditing(false);
-        LoadData();
+        LoadFilterTypes();
+
+        // Начальные значения фильтров: текущий месяц, сумма от 0 до 1000.
+        dpFrom.SelectedDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        dpTo.SelectedDate = DateTime.Today;
+        txtSumFrom.Text = "0";
+        txtSumTo.Text = "1000";
     }
 
-    private void LoadData() => App.Database(() =>
+    private void Window4_Loaded(object sender, RoutedEventArgs e) => ApplyFilters();
+
+    private void LoadFilterTypes() => App.Database(() =>
     {
         using var db = new PhoneBookContext();
-        dgOplataFull.ItemsSource = db.PaymentDetails.AsNoTracking()
-            .OrderBy(o => o.Family).ThenBy(o => o.Number).ToList();
-        cbPhone.ItemsSource = (from phone in db.Phones.AsNoTracking()
-                              join person in db.People on phone.IDPeople equals person.IDPeople
-                              orderby person.Family, phone.Number
-                              select new { phone.IDTel, Caption = person.Family + " " + person.Name + " — " + phone.Number }).ToList();
+        cbFilterType.ItemsSource = db.Types.AsNoTracking().OrderBy(t => t.TypeTelName)
+            .Select(t => new { t.IDType, t.TypeTelName }).ToList();
+        cbFilterType.SelectedIndex = 0;
     });
 
-    private void SetEditing(bool editing)
+    // Фильтрация выполняется запросом к представлению View_Oplata_Full.
+    private void ApplyFilters()
     {
-        editor.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
-        btnApply.Visibility = btnCancel.Visibility = editor.Visibility;
-        dgOplataFull.IsEnabled = btnAdd.IsEnabled = btnEdit.IsEnabled = btnDelete.IsEnabled = !editing;
-    }
-
-    private void BtnAdd_Click(object sender, RoutedEventArgs e)
-    {
-        if (cbPhone.Items.Count == 0)
-        {
-            MessageBox.Show("Сначала добавьте контакт и телефон.");
-            return;
-        }
-        _editingId = null;
-        cbPhone.SelectedIndex = 0;
-        dateStart.SelectedDate = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-        dateEnd.SelectedDate = DateTime.Today;
-        txtMinutes.Text = "0";
-        SetEditing(true);
-    }
-
-    private void BtnEdit_Click(object sender, RoutedEventArgs e)
-    {
-        if (dgOplataFull.SelectedItem is not OplataFull selected)
-        {
-            MessageBox.Show("Выберите оплату для изменения.");
-            return;
-        }
-        _editingId = selected.IDOplata;
-        cbPhone.SelectedValue = selected.IDTel;
-        dateStart.SelectedDate = selected.Date_Start;
-        dateEnd.SelectedDate = selected.Date_End;
-        txtMinutes.Text = selected.Kol_Min.ToString();
-        SetEditing(true);
-    }
-
-    private void BtnApply_Click(object sender, RoutedEventArgs e)
-    {
-        var phoneId = cbPhone.SelectedValue as int?;
-        var error = PaymentInput.Error(phoneId, dateStart.SelectedDate, dateEnd.SelectedDate, txtMinutes.Text);
-        if (error != null)
-        {
-            MessageBox.Show(error, "Проверка данных", MessageBoxButton.OK, MessageBoxImage.Warning);
-            return;
-        }
-        if (!App.Database(() =>
+        if (!IsLoaded) return;
+        App.Database(() =>
         {
             using var db = new PhoneBookContext();
-            if (!db.Phones.Any(t => t.IDTel == phoneId!.Value))
-                throw new InvalidOperationException("Телефон больше не существует. Обновите окно.");
-            var payment = _editingId is int id
-                ? db.Payments.Single(o => o.IDOplata == id) : new Oplata();
-            payment.IDTel = phoneId!.Value;
-            payment.Date_Start = dateStart.SelectedDate;
-            payment.Date_End = dateEnd.SelectedDate;
-            payment.Kol_Min = int.Parse(txtMinutes.Text);
-            if (_editingId == null) db.Payments.Add(payment);
-            db.SaveChanges();
-        })) return;
-        SetEditing(false);
-        LoadData();
+            var query = db.PaymentDetails.AsNoTracking().AsQueryable();
+
+            // Задание 1: фильтрация по логическому полю Sex.
+            if (rbMale.IsChecked == true)
+                query = query.Where(o => o.Sex);
+            else if (rbFemale.IsChecked == true)
+                query = query.Where(o => !o.Sex);
+
+            // Задание 2: фильтрация по первым буквам текстового поля Family.
+            var prefix = txtPrefix.Text.Trim();
+            if (chkPrefix.IsChecked == true && prefix.Length > 0)
+                query = query.Where(o => o.Family.StartsWith(prefix));
+
+            // Задание 3: фильтрация по диапазону дат.
+            if (chkDate.IsChecked == true &&
+                dpFrom.SelectedDate is DateTime from && dpTo.SelectedDate is DateTime to)
+                query = query.Where(o => o.Date_Start >= from && o.Date_Start <= to);
+
+            // Задание 4: фильтрация по числовому полю (сумма к оплате) в диапазоне.
+            if (chkSum.IsChecked == true)
+            {
+                if (decimal.TryParse(txtSumFrom.Text, out var sumFrom))
+                    query = query.Where(o => o.AbonentPlata + o.Stoimost_Min * o.Kol_Min >= sumFrom);
+                if (decimal.TryParse(txtSumTo.Text, out var sumTo))
+                    query = query.Where(o => o.AbonentPlata + o.Stoimost_Min * o.Kol_Min <= sumTo);
+            }
+
+            // Задание 5: фильтрация по подстановочному полю IDType.
+            if (chkType.IsChecked == true && cbFilterType.SelectedValue is int typeId)
+                query = query.Where(o => o.IDType == typeId);
+
+            // Живой поиск по фамилии: фильтр действует сразу при вводе текста.
+            var live = txtLive.Text.Trim();
+            if (live.Length > 0)
+                query = query.Where(o => o.Family.StartsWith(live));
+
+            dgOplataFull.ItemsSource = query.OrderBy(o => o.Family).ThenBy(o => o.Number).ToList();
+        });
     }
 
-    private void BtnCancel_Click(object sender, RoutedEventArgs e) => SetEditing(false);
+    private void Filter_Changed(object sender, RoutedEventArgs e) => ApplyFilters();
 
-    private void BtnDelete_Click(object sender, RoutedEventArgs e)
-    {
-        if (dgOplataFull.SelectedItem is not OplataFull selected)
-        {
-            MessageBox.Show("Выберите оплату для удаления.");
-            return;
-        }
-        if (!ConfirmDelete.Ask(this, $"Удалить оплату телефона {selected.Number} за {selected.Date_Start:dd.MM.yyyy}?")) return;
-        if (App.Database(() =>
-        {
-            using var db = new PhoneBookContext();
-            db.Payments.Remove(db.Payments.Single(o => o.IDOplata == selected.IDOplata));
-            db.SaveChanges();
-        })) LoadData();
-    }
+    private void FilterText_Changed(object sender, TextChangedEventArgs e) => ApplyFilters();
+
+    private void FilterType_Changed(object sender, SelectionChangedEventArgs e) => ApplyFilters();
 }

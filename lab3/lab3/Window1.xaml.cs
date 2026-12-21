@@ -1,4 +1,4 @@
-using lab3.Model;
+﻿using lab3.Model;
 using Microsoft.EntityFrameworkCore;
 using System.Windows;
 using System.Windows.Controls;
@@ -108,7 +108,8 @@ public partial class Window1 : Window
     private void BtnDeletePhone_Click(object sender, RoutedEventArgs e)
     {
         if (dgPhones.SelectedItem is not Telephone phone) return;
-        if (!ConfirmDelete.Ask(this, $"Удалить телефон {phone.Number} и все его оплаты?")) return;
+        if (MessageBox.Show("Удалить телефон и все его оплаты?", "Подтверждение",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         if (!SavePhones()) return;
         if (App.Database(() =>
         {
@@ -117,12 +118,5 @@ public partial class Window1 : Window
             db.Phones.Remove(db.Phones.Single(p => p.IDTel == phone.IDTel));
             db.SaveChanges();
         })) LoadData();
-    }
-
-    private void BtnCancelPhones_Click(object sender, RoutedEventArgs e)
-    {
-        dgPhones.CancelEdit(DataGridEditingUnit.Cell);
-        dgPhones.CancelEdit(DataGridEditingUnit.Row);
-        LoadData();
     }
 }

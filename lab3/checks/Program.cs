@@ -26,20 +26,14 @@ Check(db.Model.FindEntityType(typeof(Telephone))!.FindProperty("TypeName") == nu
 var details = db.Model.FindEntityType(typeof(OplataFull))!;
 Check(details.FindPrimaryKey() == null && details.GetViewName() == "View_Oplata_Full", "Неверная модель представления");
 Check(details.FindProperty("Total") == null, "Total не должен храниться в БД");
+Check(details.FindProperty(nameof(OplataFull.Sex)) != null && details.FindProperty(nameof(OplataFull.IDType)) != null,
+    "Для фильтров нужны поля Sex и IDType");
+Check(db.PaymentDetails.Where(o => o.IDType == 1 && o.Sex).ToQueryString().Contains("View_Oplata_Full"),
+    "Фильтрация по полу и типу не переводится в SQL");
 Check(db.PaymentDetails.OrderBy(o => o.Family).ToQueryString().Contains("View_Oplata_Full"), "Запрос представления не переводится в SQL");
 var lookup = from phone in db.Phones
              join type in db.Types on phone.IDType equals type.IDType
              where phone.IDPeople == 1
              select new { phone.Number, type.TypeTelName };
 Check(lookup.ToQueryString().Contains("INNER JOIN"), "Подстановка не переводится в JOIN");
-Console.WriteLine("OK: 5 расчётов, значение по умолчанию, nullable-дата, модель EF Core и перевод LINQ в SQL. Подключение к серверу не выполнялось.");
-var start = new DateTime(2026, 1, 1);
-Check(PaymentInput.Error(1, start, start, "0") == null, "Нулевые минуты и один день допустимы");
-Check(PaymentInput.Error(null, start, start, "1") != null, "Телефон обязателен");
-Check(PaymentInput.Error(1, null, start, "1") != null, "Начало обязательно");
-Check(PaymentInput.Error(1, start, null, "1") != null, "Конец обязателен");
-Check(PaymentInput.Error(1, start, start.AddDays(-1), "1") != null, "Неверный порядок дат");
-foreach (var invalid in new[] { "-1", "1,5", "abc", "", "2147483648" })
-    Check(PaymentInput.Error(1, start, start, invalid) != null, "Недопустимые минуты: " + invalid);
-Check(db.PaymentDetails.ToQueryString().Contains("IDOplata"), "В представлении нужен ID оплаты");
-Console.WriteLine("OK: проверка полей оплаты (даты, телефон, минуты и переполнение), идентификатор оплаты в SQL.");
+Console.WriteLine("OK: 5 расчётов, значение по умолчанию, nullable-дата, модель EF Core, фильтрация Sex/IDType и перевод LINQ в SQL. Подключение к серверу не выполнялось.");

@@ -1,4 +1,4 @@
-using lab3.Model;
+﻿using lab3.Model;
 using System.Globalization;
 using System.Windows;
 
@@ -8,7 +8,6 @@ public partial class Window2 : Window
 {
     private readonly List<Person> _people;
     private int _currentIndex;
-    private Person? _draft;
     private Person? Current => _people.Count == 0 ? null : _people[_currentIndex];
 
     public Window2(Person? person, List<Person> people)
@@ -21,17 +20,15 @@ public partial class Window2 : Window
 
     private void LoadData()
     {
-        var displayed = _draft ?? Current;
-        txtFamily.Text = displayed?.Family ?? "";
-        txtName.Text = displayed?.Name ?? "";
-        txtSecName.Text = displayed?.SecName ?? "";
-        txtBirthday.Text = displayed?.Birthday?.ToString("dd.MM.yyyy") ?? "";
-        txtNotes.Text = displayed?.Notes ?? "";
-        chkSex.IsChecked = displayed?.Sex ?? false;
-        btnPrev.IsEnabled = btnNext.IsEnabled = btnAdd.IsEnabled = btnDelete.IsEnabled = _draft == null;
+        txtFamily.Text = Current?.Family ?? "";
+        txtName.Text = Current?.Name ?? "";
+        txtSecName.Text = Current?.SecName ?? "";
+        txtBirthday.Text = Current?.Birthday?.ToString("dd.MM.yyyy") ?? "";
+        txtNotes.Text = Current?.Notes ?? "";
+        chkSex.IsChecked = Current?.Sex ?? false;
         Title = $"Редактирование контактов ({(Current == null ? 0 : _currentIndex + 1)}/{_people.Count})";
         dgPhones.ItemsSource = null;
-        if (_draft == null && Current != null) App.Database(() =>
+        if (Current != null) App.Database(() =>
         {
             using var db = new PhoneBookContext();
             dgPhones.ItemsSource = db.LoadPhones(Current.IDPeople);
@@ -40,7 +37,7 @@ public partial class Window2 : Window
 
     private bool SavePerson()
     {
-        if (Current == null && _draft == null) return true;
+        if (Current == null) return true;
         DateTime? birthday = null;
         if (!string.IsNullOrWhiteSpace(txtBirthday.Text))
         {
@@ -61,8 +58,7 @@ public partial class Window2 : Window
         return App.Database(() =>
         {
             using var db = new PhoneBookContext();
-            var stored = _draft ?? db.People.Single(p => p.IDPeople == Current!.IDPeople);
-            if (_draft != null) db.People.Add(stored);
+            var stored = db.People.Single(p => p.IDPeople == Current.IDPeople);
             stored.Family = txtFamily.Text.Trim();
             stored.Name = txtName.Text.Trim();
             stored.SecName = txtSecName.Text.Trim();
@@ -70,19 +66,13 @@ public partial class Window2 : Window
             stored.Sex = chkSex.IsChecked == true;
             stored.Notes = txtNotes.Text.Trim();
             db.SaveChanges();
-            if (_draft != null)
-            {
-                _people.Add(stored);
-                _currentIndex = _people.Count - 1;
-                _draft = null;
-            }
-            else _people[_currentIndex] = stored;
+            _people[_currentIndex] = stored;
         });
     }
 
     private void BtnPrev_Click(object sender, RoutedEventArgs e)
     {
-        if ((Current == null && _draft == null) || !SavePerson()) return;
+        if (Current == null || !SavePerson()) return;
         _currentIndex = (_currentIndex + _people.Count - 1) % _people.Count;
         LoadData();
     }
@@ -96,7 +86,7 @@ public partial class Window2 : Window
 
     private void BtnSavePerson_Click(object sender, RoutedEventArgs e)
     {
-        if ((Current == null && _draft == null) || !SavePerson()) return;
+        if (Current == null || !SavePerson()) return;
         MessageBox.Show("Сохранено.");
         LoadData();
     }
@@ -104,14 +94,22 @@ public partial class Window2 : Window
     private void BtnAddPerson_Click(object sender, RoutedEventArgs e)
     {
         if (!SavePerson()) return;
-        _draft = new Person();
-        LoadData();
+        if (App.Database(() =>
+        {
+            using var db = new PhoneBookContext();
+            var created = new Person { Family = "Новый", Name = "Человек", Birthday = DateTime.Today };
+            db.People.Add(created);
+            db.SaveChanges();
+            _people.Add(created);
+            _currentIndex = _people.Count - 1;
+        })) LoadData();
     }
 
     private void BtnDeletePerson_Click(object sender, RoutedEventArgs e)
     {
         if (Current == null) return;
-        if (!ConfirmDelete.Ask(this, $"Удалить контакт {Current.Family} {Current.Name}, его телефоны и оплаты?")) return;
+        if (MessageBox.Show("Удалить контакт, его телефоны и оплаты?", "Подтверждение",
+            MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes) return;
         if (App.Database(() =>
         {
             using var db = new PhoneBookContext();
@@ -123,11 +121,5 @@ public partial class Window2 : Window
             _people.RemoveAt(_currentIndex);
             _currentIndex = Math.Max(0, Math.Min(_currentIndex, _people.Count - 1));
         })) LoadData();
-    }
-
-    private void BtnCancelPerson_Click(object sender, RoutedEventArgs e)
-    {
-        _draft = null;
-        LoadData();
     }
 }

@@ -4,11 +4,11 @@ namespace lab3.Model
     // Total — вычисляемое поле: Абонплата + Цена_минуты * Минуты.
     public class OplataFull
     {
-        public int IDOplata { get; set; }
-        public int IDTel { get; set; }
+        public int IDType { get; set; }
         public string Family { get; set; } = string.Empty;
         public string Name { get; set; } = string.Empty;
         public string SecName { get; set; } = string.Empty;
+        public bool Sex { get; set; }
         public string Number { get; set; } = string.Empty;
         public string TypeName { get; set; } = string.Empty;
         public decimal AbonentPlata { get; set; }
