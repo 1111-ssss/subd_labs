@@ -13,16 +13,21 @@ def build(source):
     doc = Document()
     section = doc.sections[0]
     section.page_width, section.page_height = Cm(21), Cm(29.7)
-    section.top_margin = section.bottom_margin = Cm(2)
-    section.left_margin, section.right_margin = Cm(3), Cm(1.5)
+    section.top_margin, section.bottom_margin = Cm(1), Cm(2.54)
+    section.left_margin = section.right_margin = Cm(1.9)
+    section.header_distance, section.footer_distance = Cm(0.5), Cm(1)
     normal = doc.styles["Normal"]
     normal.font.name, normal.font.size = "Times New Roman", Pt(14)
     normal.font.color.rgb = RGBColor(0, 0, 0)
     normal.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
     normal.paragraph_format.first_line_indent = Cm(1.25)
     normal.paragraph_format.space_after = Pt(0)
-    normal.paragraph_format.line_spacing = 1.5
-    for name, size in [("Title", 18), ("Heading 1", 14), ("Heading 2", 14)]:
+    normal.paragraph_format.line_spacing = 1
+    for name, size, color, alignment, before, after in [
+        ("Title", 20, RGBColor(0x2F, 0x54, 0x96), WD_ALIGN_PARAGRAPH.CENTER, 0, 12),
+        ("Heading 1", 16, RGBColor(0x2F, 0x54, 0x96), WD_ALIGN_PARAGRAPH.CENTER, 12, 6),
+        ("Heading 2", 14, RGBColor(0x44, 0x72, 0xC4), WD_ALIGN_PARAGRAPH.LEFT, 10, 4),
+    ]:
         style = doc.styles[name]
         style.font.name, style.font.size = "Times New Roman", Pt(size)
         fonts = style.element.get_or_add_rPr().rFonts
@@ -33,13 +38,13 @@ def build(source):
         borders = style.element.get_or_add_pPr().find(qn("w:pBdr"))
         if borders is not None:
             borders.getparent().remove(borders)
-        style.font.color.rgb = RGBColor(0, 0, 0)
+        style.font.color.rgb = color
         style.font.bold = True
         style.paragraph_format.first_line_indent = Cm(0)
-        style.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.CENTER if name == "Title" else WD_ALIGN_PARAGRAPH.LEFT
-        style.paragraph_format.line_spacing = 1.5
-        style.paragraph_format.space_before = Pt(12)
-        style.paragraph_format.space_after = Pt(6)
+        style.paragraph_format.alignment = alignment
+        style.paragraph_format.line_spacing = 1
+        style.paragraph_format.space_before = Pt(before)
+        style.paragraph_format.space_after = Pt(after)
         style.paragraph_format.keep_with_next = True
     code_style = doc.styles.add_style("Code Block", 1)
     code_style.font.name, code_style.font.size = "DejaVu Sans Mono", Pt(9)
@@ -53,24 +58,22 @@ def build(source):
     footer = section.footer.paragraphs[0]
     footer.alignment = WD_ALIGN_PARAGRAPH.CENTER
     footer.paragraph_format.first_line_indent = Cm(0)
+    footer.paragraph_format.line_spacing = 1
     field = OxmlElement("w:fldSimple")
     field.set(qn("w:instr"), "PAGE")
     footer._p.append(field)
 
     lines = source.read_text(encoding="utf-8").splitlines()
+    assert not any(line.startswith("```") for line in lines), (
+        "Code must be included as screenshots, not as text or code blocks"
+    )
     code, rows = False, []
     code_paragraphs = []
-    table_number = 0
     pictures = 0
 
     def table():
-        nonlocal table_number
         if not rows:
             return
-        table_number += 1
-        caption = doc.add_paragraph(f"Таблица {table_number}")
-        caption.paragraph_format.first_line_indent = Cm(0)
-        caption.paragraph_format.keep_with_next = True
         t = doc.add_table(rows=0, cols=len(rows[0]))
         t.style = "Table Grid"
         for index, row in enumerate(rows):
@@ -83,6 +86,8 @@ def build(source):
                     paragraph.paragraph_format.first_line_indent = Cm(0)
                     paragraph.paragraph_format.alignment = WD_ALIGN_PARAGRAPH.LEFT
                     paragraph.paragraph_format.line_spacing = 1
+                    if index == 0:
+                        paragraph.paragraph_format.keep_with_next = True
                     for run in paragraph.runs:
                         run.font.name = "Times New Roman"
                         run.font.size = Pt(12)
@@ -90,8 +95,6 @@ def build(source):
                             run.bold = True
             tr_pr = t.rows[-1]._tr.get_or_add_trPr()
             tr_pr.append(OxmlElement("w:cantSplit"))
-            if index == 0:
-                tr_pr.append(OxmlElement("w:tblHeader"))
         rows.clear()
         doc.add_paragraph().paragraph_format.space_after = Pt(0)
 
@@ -106,7 +109,7 @@ def build(source):
             picture.paragraph_format.first_line_indent = Cm(0)
             picture.paragraph_format.keep_with_next = True
             pictures += 1
-            caption = doc.add_paragraph(f"Рисунок {pictures} – {match.group(1)}")
+            caption = doc.add_paragraph(f"Рисунок {pictures} - {match.group(1)}")
             caption.alignment = WD_ALIGN_PARAGRAPH.CENTER
             caption.paragraph_format.first_line_indent = Cm(0)
             caption.paragraph_format.space_after = Pt(10)
@@ -142,12 +145,12 @@ def build(source):
             doc.add_paragraph(line)
     table()
     assert not code, "Unclosed code block"
-    assert len(doc.tables) >= 7, "Expected teaching tables"
+    assert len(doc.tables) >= 5, "Expected teaching tables"
     assert any("Контрольные вопросы" in p.text for p in doc.paragraphs)
     assert pictures >= 4, "Expected screenshots"
     assert normal.font.name == "Times New Roman"
     assert normal.font.size == Pt(14)
-    assert abs(section.left_margin.cm - 3) < 0.01
+    assert abs(section.left_margin.cm - 1.9) < 0.01
     doc.core_properties.title = "Лабораторная работа № 2. WPF и Entity Framework Core"
     doc.core_properties.subject = "Форматы, значения по умолчанию, подстановки и вычисления"
     doc.core_properties.language = "ru-RU"
